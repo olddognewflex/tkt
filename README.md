@@ -235,6 +235,7 @@ A company copy also shows the upstream commit from its `PACK_VERSION` stamp.
 | `tkt blockers KEY` | unresolved blockers only | list / `--json` |
 | `tkt children KEY` | each direct child's status and whether it is closed | list / `--json` |
 | `tkt worklog KEY --from-role ROLE [--note T] [--billable\|--no-billable]` | log time since entry into ROLE's lane → now; unflagged, billable follows `[timetracking].billable` (default false) | worklog / `--json`; no-op if `[timetracking].provider="none"` |
+| `tkt worklog KEY --list` | read the ticket's recorded worklog entries, oldest first; takes no `--from-role`/`--note`/`--billable` (exit 64). markdown reads the `worklog.jsonl` sidecar whatever `[timetracking].provider` says; other backends return none yet | one line per entry or `(no worklogs)` / `--json` array of `{key, id, role, lane, seconds, human, started, note, billable}` (`billable` null when not recorded) |
 | `tkt lane-time KEY --role ROLE` | log time for an already-exited lane (entry→exit) | worklog / `--json` |
 | `tkt lane-time --keys K1:ROLE[,K2:ROLE,...] [--read-only]` | batch lane-time (one call, N keys) | JSON array of worklogs |
 | `tkt create --type T --summary S [--priority P] [--assignee A] [--body B] [--project P]` | create a ticket | new key / `--json` ticket |
@@ -577,6 +578,13 @@ list, view, create, transition, comment, link, blockers, worklog).
 Zero-dependency local board. One `<KEY>.md` per ticket under `[markdown].board_dir`;
 status transitions + worklogs recorded in JSONL sidecars under `[markdown].state_dir`
 (machine-local, derived — the markdown stays human-canonical).
+
+- **Reading worklogs back.** `tkt worklog KEY --list` filters `worklog.jsonl`
+  to KEY in file (append) order. A line that isn't a JSON object, or a KEY row
+  whose `seconds` isn't a non-negative integer, is skipped with a
+  `tkt: warn:` line on stderr; the read still exits 0. `started` is the
+  timestamp stored on the row, which is when the entry was logged (the end of
+  the timed span), not when the lane was entered.
 
 - **A key must name a file inside the board.** A key that is empty, a Windows
   device name (`CON`, `NUL`, `COM1`, ..., refused on every OS), or contains

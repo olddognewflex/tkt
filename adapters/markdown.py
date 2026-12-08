@@ -41,6 +41,7 @@ from __future__ import annotations
 
 import json
 import os
+import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -48,9 +49,13 @@ from core import ticketdoc
 from core.gates import cut_managed_tail
 from core.errors import NotFoundError, ProviderError, UsageError
 from core.query import JqlSubset
-from core.schema import Check, Ticket, Worklog, human_duration
+from core.schema import Check, Ticket, Worklog, WorklogEntry, human_duration
 
 from .base import Adapter
+
+
+def _warn_worklog_line(path: Path, lineno: int, why: str) -> None:
+    print(f"tkt: warn: {path.name} line {lineno}: {why}; skipped", file=sys.stderr)
 
 
 def _now() -> datetime:
@@ -926,6 +931,50 @@ class MarkdownAdapter(Adapter):
         wl_id = self._append_worklog(key, from_role, lane, secs, note)
         return Worklog(key=key, role=from_role, lane=lane, seconds=secs,
                        human=human_duration(secs), worklog_id=wl_id, note=note)
+
+    def worklogs(self, key):
+        """Entries for `key` from the shared worklog.jsonl, in file (append)
+        order. A read for display, so like `lane_time(read_only=True)` it
+        ignores [timetracking].provider: rows already logged are shown even
+        if time tracking has since been turned off.
+
+        Lines that aren't a JSON object, or whose `seconds` is missing or
+        isn't a non-negative integer, are skipped with a warning on stderr rather than failing the read --
+        the sidecar is shared across repos and hand-editable."""
+        _check_key(key)
+        wl_path = self.state_dir / "worklog.jsonl"
+        if not wl_path.is_file():
+            return []
+        entries = []
+        for n, line in enumerate(wl_path.read_text().splitlines(), start=1):
+            if not line.strip():
+                continue
+            try:
+                row = json.loads(line)
+            except ValueError:
+                row = None
+            if not isinstance(row, dict):
+                _warn_worklog_line(wl_path, n, "not a JSON object")
+                continue
+            if row.get("key") != key:
+                continue
+            secs = row.get("seconds")      # missing: skipped, never 0
+            if isinstance(secs, bool) or not isinstance(secs, int) or secs < 0:
+                _warn_worklog_line(wl_path, n, f"bad seconds {secs!r}")
+                continue
+            billable = row.get("billable")
+            entries.append(WorklogEntry(
+                key=key,
+                id=str(row.get("id", "")),
+                role=str(row.get("role", "")),
+                lane=str(row.get("lane", "")),
+                seconds=secs,
+                human=human_duration(secs),
+                started=str(row.get("started", "")),
+                note=str(row.get("note", "")),
+                billable=billable if isinstance(billable, bool) else None,
+            ))
+        return entries
 
     def lane_time(self, key, role, read_only=False):
         _check_key(key)  # also when time tracking is off and no file is read

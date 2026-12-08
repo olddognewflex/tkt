@@ -5,7 +5,7 @@ backend was Jira, GitHub, Linear, qi, or a markdown file.
 """
 from dataclasses import dataclass, field, asdict
 from datetime import datetime, timezone
-from typing import Any
+from typing import Any, Optional
 
 
 @dataclass
@@ -90,6 +90,23 @@ class Worklog:
     human: str = ""                  # e.g. "1h 23m"
     worklog_id: str = ""             # provider id, or local id, or "" if none
     note: str = ""
+
+    def to_dict(self) -> dict[str, Any]:
+        return asdict(self)
+
+
+@dataclass
+class WorklogEntry:
+    """One recorded worklog row, as read back by `tkt worklog KEY --list`."""
+    key: str
+    id: str = ""
+    role: str = ""
+    lane: str = ""
+    seconds: int = 0
+    human: str = ""                  # e.g. "1h 23m"
+    started: str = ""                # ISO-8601 UTC as the provider stored it
+    note: str = ""
+    billable: Optional[bool] = None  # None when the provider didn't record it
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)

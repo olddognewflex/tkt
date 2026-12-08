@@ -143,6 +143,7 @@ class EveryVerbRejects(_Base):
             "blockers": lambda k: self.a.blockers(k),
             "apply": lambda k: self.a.apply("---\ntype: Story\n---\n# x\n", key=k),
             "worklog": lambda k: self.a.worklog(k, "todo"),
+            "worklogs": lambda k: self.a.worklogs(k),
             "lane_time": lambda k: self.a.lane_time(k, "todo"),
             # What `tkt lane-time` actually calls, even for one key.
             "lane_time_batch": lambda k: self.a.lane_time_batch([(k, "todo")]),
