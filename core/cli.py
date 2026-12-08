@@ -213,7 +213,8 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--list", action="store_true", dest="list_entries",
                     help="print the ticket's recorded worklog entries "
                          "(oldest first) instead of logging time")
-    sp.add_argument("--note", default="")
+    # None, not "", so --list can tell `--note ""` from no --note.
+    sp.add_argument("--note", default=None)
     # Tri-state: unset falls back to [timetracking].billable (default false).
     sp.add_argument("--billable", action=argparse.BooleanOptionalAction,
                     default=None)
@@ -605,7 +606,7 @@ def main(argv: list[str]) -> int:
                 mixed = [f for f, v in (("--from-role", args.from_role),
                                         ("--note", args.note),
                                         ("--billable/--no-billable", args.billable))
-                         if v not in (None, "")]
+                         if v is not None]
                 if mixed:
                     raise UsageError(f"worklog --list reads entries; it takes no "
                                      f"{', '.join(mixed)}")
@@ -705,7 +706,7 @@ def main(argv: list[str]) -> int:
             if billable is None:
                 billable = bool(adapter.config.timetracking.get("billable", False))
             wl = adapter.worklog(
-                args.key, args.from_role, note=args.note, billable=billable
+                args.key, args.from_role, note=args.note or "", billable=billable
             )
             if args.json:
                 print(json.dumps(wl.to_dict(), indent=2))

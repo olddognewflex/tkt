@@ -938,8 +938,8 @@ class MarkdownAdapter(Adapter):
         ignores [timetracking].provider: rows already logged are shown even
         if time tracking has since been turned off.
 
-        Lines that aren't a JSON object, or whose `seconds` isn't an integer,
-        are skipped with a warning on stderr rather than failing the read --
+        Lines that aren't a JSON object, or whose `seconds` is missing or
+        isn't a non-negative integer, are skipped with a warning on stderr rather than failing the read --
         the sidecar is shared across repos and hand-editable."""
         _check_key(key)
         wl_path = self.state_dir / "worklog.jsonl"
@@ -958,7 +958,7 @@ class MarkdownAdapter(Adapter):
                 continue
             if row.get("key") != key:
                 continue
-            secs = row.get("seconds", 0)
+            secs = row.get("seconds")      # missing: skipped, never 0
             if isinstance(secs, bool) or not isinstance(secs, int) or secs < 0:
                 _warn_worklog_line(wl_path, n, f"bad seconds {secs!r}")
                 continue

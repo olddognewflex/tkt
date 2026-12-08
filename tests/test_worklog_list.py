@@ -142,13 +142,21 @@ class MarkdownWorklogs(_Base):
                      row("2", "TKT-1", seconds="lots"),
                      row("3", "TKT-1", seconds=-5),
                      row("4", "TKT-1", seconds=True),
+                     json.dumps({"key": "TKT-1", "id": "6"}),
                      row("5", "TKT-1"))
         entries, err = self.read("TKT-1")
         self.assertEqual([e.id for e in entries], ["1", "5"])
         warned = [ln for ln in err.splitlines() if ln]
-        self.assertEqual(len(warned), 5, err)        # blank line is silent
+        self.assertEqual(len(warned), 6, err)        # blank line is silent
         self.assertIn("worklog.jsonl line 2", warned[0])
         self.assertIn("line 5", warned[2])
+        self.assertIn("line 8", warned[5])           # missing seconds
+
+    def test_explicit_zero_seconds_is_kept(self):
+        self.sidecar(row("1", "TKT-1", seconds=0))
+        entries, err = self.read("TKT-1")
+        self.assertEqual([(e.id, e.seconds) for e in entries], [("1", 0)])
+        self.assertEqual(err, "")
 
     def test_bad_seconds_on_other_keys_is_silent(self):
         self.sidecar(row("1", "TKT-2", seconds="lots"), row("2", "TKT-1"))
@@ -231,7 +239,9 @@ class Cli(_Base):
 
     def test_list_rejects_write_flags(self):
         for flags in (["--from-role", "todo"], ["--note", "x"],
-                      ["--billable"], ["--no-billable"]):
+                      ["--billable"], ["--no-billable"],
+                      # Presence, not value: an empty string is still supplied.
+                      ["--note", ""], ["--from-role", ""], ["--note="]):
             with self.subTest(flags=flags):
                 code, out, err = self.run_cli("worklog", "TKT-1", "--list", *flags)
                 self.assertEqual(code, UsageError.exit_code)
