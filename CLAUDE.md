@@ -97,6 +97,9 @@ and being accepted by every adapter (`test_list_all_projects.py`),
 markdown `edit --body` replacing the whole body (`test_markdown_edit.py`),
 markdown refusing a ticket key that would escape the board folder
 (`test_markdown_key_escape.py`),
+`tkt worklog KEY --list` reading entries back oldest first (markdown's
+`worklog.jsonl`, malformed rows skipped with a warning, the empty base
+default, exit 64 on mixed flags; `test_worklog_list.py`),
 markdown description and wrapped acceptance items, with fenced or
 indented headings ignored (`test_markdown_description.py`,
 `test_markdown_acceptance.py`), wrapped and nested (ordered, `+`)
