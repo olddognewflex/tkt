@@ -11,7 +11,7 @@ from core.config import Config
 import sys
 
 from core.errors import NotFoundError, ProviderError
-from core.schema import ActivityReport, Check, Ticket, Worklog
+from core.schema import ActivityReport, Check, Ticket, Worklog, WorklogEntry
 
 
 class Adapter(ABC):
@@ -89,6 +89,13 @@ class Adapter(ABC):
         """Record time spent in the lane mapped from `from_role`, measured from
         the most recent entry into that lane until now. No-op (returns a Worklog
         with worklog_id="") when timetracking provider is 'none'."""
+
+    def worklogs(self, key: str) -> list[WorklogEntry]:
+        """Recorded worklog entries for `key`, oldest first. Read-only.
+
+        Default: no entries, for providers with no time tracking or whose
+        read path isn't implemented yet. Never raises for "nothing logged"."""
+        return []
 
     @abstractmethod
     def lane_time(self, key: str, role: str, read_only: bool = False) -> Worklog:

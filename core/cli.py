@@ -208,7 +208,11 @@ def build_parser() -> argparse.ArgumentParser:
 
     sp = add("worklog")
     sp.add_argument("key")
-    sp.add_argument("--from-role", required=True, dest="from_role")
+    # Required to record; must be absent with --list (checked in main).
+    sp.add_argument("--from-role", default=None, dest="from_role")
+    sp.add_argument("--list", action="store_true", dest="list_entries",
+                    help="print the ticket's recorded worklog entries "
+                         "(oldest first) instead of logging time")
     sp.add_argument("--note", default="")
     # Tri-state: unset falls back to [timetracking].billable (default false).
     sp.add_argument("--billable", action=argparse.BooleanOptionalAction,
@@ -596,6 +600,18 @@ def main(argv: list[str]) -> int:
             return cmd_status(config, args.key)
 
         # Validated before the adapter is built, so a typo fails fast.
+        if args.verb == "worklog":
+            if args.list_entries:
+                mixed = [f for f, v in (("--from-role", args.from_role),
+                                        ("--note", args.note),
+                                        ("--billable/--no-billable", args.billable))
+                         if v not in (None, "")]
+                if mixed:
+                    raise UsageError(f"worklog --list reads entries; it takes no "
+                                     f"{', '.join(mixed)}")
+            elif not args.from_role:
+                raise UsageError("worklog requires --from-role ROLE (or --list)")
+
         if args.verb == "activity":
             config.query(name=args.query)     # unknown name: exit 4, no backend
             config.query_scope(name=args.query)   # bad [query_scopes]: exit 2
@@ -672,6 +688,17 @@ def main(argv: list[str]) -> int:
             else:
                 for b in blk:
                     print(f"{b['key']}  (unresolved)")
+
+        elif args.verb == "worklog" and args.list_entries:
+            entries = adapter.worklogs(args.key)
+            if args.json:
+                print(json.dumps([e.to_dict() for e in entries], indent=2))
+            elif not entries:
+                print("(no worklogs)")
+            else:
+                for e in entries:
+                    line = f"{e.key}  {e.lane or e.role}: {e.human}  {e.started}"
+                    print(f"{line}  {e.note}" if e.note else line)
 
         elif args.verb == "worklog":
             billable = args.billable
