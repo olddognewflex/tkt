@@ -58,7 +58,7 @@ tier, no `[run].harness_cmd`. Proceed on the session default. A project with
 | Tier | Workload | Skills / agents |
 |------|----------|-----------------|
 | **cheap** | Board queries, filtering, mechanical transitions, pure lookup | `select-ticket`, `check-blockers`, `triage-ticket`, `ticket-researcher` |
-| **deep** | Decomposition, architecture, risk analysis — where reasoning depth pays for itself | `plan-ticket`, `sdlc-planner` |
+| **deep** | Decomposition, architecture, risk analysis — where reasoning depth pays for itself | `plan-ticket`, `retro`, `sdlc-planner` |
 | **standard** | Everything else | `automated-sdlc`, `self-review`, `open-pr`, `ci-fix`, `respond-to-review`, `resume-from-revise`, `complete-deliverable`, `deploy-preview`, `deploy-ready`, `hotfix-revert`, `sdlc-executor`, `sdlc-reviewer`, `sdlc-verifier` |
 
 Route by **phase workload, not ticket importance**. A Story's triage is still

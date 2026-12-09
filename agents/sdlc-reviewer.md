@@ -52,6 +52,10 @@ do not assume the author's intent was met.
 | **Performance** | N+1 queries, missing indexes, unbounded loops, large payloads |
 | **Edge cases** | Empty arrays, nulls, concurrency, expired tokens |
 
+When the repo has `docs/CODING_STANDARDS.md`, read it and review the diff
+against its rules too. They are judgement rules for reviewers; the `retro`
+skill maintains them.
+
 ## Output format
 
 Per finding:

@@ -25,6 +25,7 @@ End-to-end pipeline from "what should I work on?" to "shipped." Orchestrates sub
 10. **deploy-preview** — confirm preview URL
 11. Promote to `qa_ready` and stop for human QA
 12. **deploy-ready** — merge, staging, prod gate; holds after-hours-labeled tickets before merge during business hours while other tickets proceed (`gate` only when nothing else can)
+13. Only after trouble (two or more `revise` rounds, a **ci-fix** loop, or time in the `blocked` lane): offer the user **retro** with the ticket key. Never run it unasked; after a smooth run, say nothing about it
 
 ## Rules
 

@@ -34,7 +34,7 @@ Then read this file fully before doing anything else in this session.
 **Working:**
 - The full verb contract across five adapters — `jira`, `github`, `linear`, `markdown`,
   `openkanban` — all normalizing into one `Ticket`/`Worklog`/`Check` JSON shape.
-- The SDLC skill pack: 20 skills in `skills/`, 6 trust-scoped subagents in `agents/`,
+- The SDLC skill pack: 21 skills in `skills/`, 6 trust-scoped subagents in `agents/`,
   and translations for eleven harnesses.
 - `tkt sync-pack` — committed-copy distribution into consumer repos, with a tracked
   manifest, a managed `AGENTS.md` block, `--check` staleness reporting, and additive

@@ -238,6 +238,7 @@ per-tool folders (`.opencode/commands/`, `.cursor/commands/`, `.cursor/skills/`,
 | `qa-critique` | score an existing suite for coverage + assertion strength |
 | `qa-flake-triage` | classify a flaky test's root cause; never papers over it |
 | `qa-bug-report` | structured bug report with a minimal reproduction |
+| `retro` | review a session's friction, propose ranked environment fixes (proposes only) |
 | `sync-skills` | translate the canonical skills into each harness format |
 
 ### Editing skills

@@ -319,6 +319,7 @@ done
 | plan-ticket | ✓ | ✓ | ✓ | ✓ |
 | respond-to-review | ✓ | ✓ | ✓ | ✓ |
 | resume-from-revise | ✓ | ✓ | ✓ | |
+| retro | ✓ | ✓ | ✓ | |
 | select-ticket | ✓ | ✓ | ✓ | ✓ |
 | self-review | ✓ | ✓ | ✓ | ✓ |
 | triage-ticket | ✓ | ✓ | ✓ | ✓ |
