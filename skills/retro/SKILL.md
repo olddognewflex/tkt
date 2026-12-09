@@ -55,10 +55,20 @@ printf '%s\n' "$W" | jq -r '.[] | "\(.role) \(.human) \(.note)"'
 # How many times the ticket went back to revise
 printf '%s\n' "$W" | jq '[.[] | select(.role == "revise")] | length'
 
-# PRs recorded on the ticket, then their review comments and checks
-for PR in $(printf '%s\n' "$T" | jq -r '.prs[]?'); do
-  gh pr view "$PR" --json reviews,comments,commits
-  gh pr checks "$PR"
+# PRs recorded on the ticket. Only some backends record them: when the list
+# is empty, search the repo for the key instead.
+PRS=$(printf '%s\n' "$T" | jq -r '.prs[]?')
+[ -z "$PRS" ] && PRS=$(gh pr list --repo "$(tkt cfg vcs.repo)" --state all \
+  --search "$KEY" --json url --jq '.[].url')
+
+for PR in $PRS; do
+  U=$(gh pr view "$PR" --json url --jq .url)
+  P=${U#https://*/}                                  # owner/repo/pull/N
+  gh pr view "$U" --json reviews,comments,commits    # summaries + discussion
+  # Comments on diff lines are not in the above; fetch every page of them
+  gh api --paginate "repos/${P%/pull/*}/pulls/${P##*/}/comments" \
+    --jq '.[] | {path, line, body, url: .html_url}'
+  gh pr checks "$U"
 done
 
 # A `tkt run` loop leaves a per-ticket run log
@@ -67,7 +77,8 @@ D=$(tkt agents --all --json | jq -r --arg k "$KEY" '.agents[] | select(.key == $
 ```
 
 Only some backends can read worklogs back; on the others the list is empty,
-so lean on the PR and CI evidence. If a call fails, note the gap in the
+so lean on the PR and CI evidence. If no PR turns up, look for one named
+in the session, then ask the user; with none, record the gap. If a call fails, note the gap in the
 report and carry on with what you have.
 Missing evidence is not a reason to stop.
 
