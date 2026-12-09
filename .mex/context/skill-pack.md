@@ -37,7 +37,7 @@ last_updated: 2026-08-10
 
 # Skill Pack
 
-Twenty skills in `skills/<name>/SKILL.md` and six subagents in `agents/`. The skills
+Twenty-one skills in `skills/<name>/SKILL.md` and six subagents in `agents/`. The skills
 are the process logic of the SDLC pipeline; `tkt` is the adapter shim underneath them.
 `skills/<name>/SKILL.md` is **always** the canonical version — every other file on disk
 is derived from it.

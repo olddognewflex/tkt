@@ -118,7 +118,12 @@ safety guards (`test_pack_prune.py`), mirroring a consumer's own
 replying in-thread, resolving only a bot's won't-fix and resolving an
 answered question with no diff check, across the skill and every
 mirror, and each condensed mirror declaring its `$PR`/`$KEY` inputs
-(`test_respond_to_review.py`), `Ticket.children` normalization in every
+(`test_respond_to_review.py`), the `retro` skill and its two copies
+(name and `deep` tier, no backend names, each copy proposing only, pointing
+reviewer rules at `docs/CODING_STANDARDS.md` and declaring its `$KEY`
+input), every `self-review` copy reading that file and every
+`automated-sdlc` copy offering `retro` (`test_retro_skill.py`),
+`Ticket.children` normalization in every
 adapter and its `view` rendering (`test_children_jira.py`,
 `test_children_github.py`, `test_children_linear.py`,
 `test_children_markdown.py`, `test_children_openkanban.py`,

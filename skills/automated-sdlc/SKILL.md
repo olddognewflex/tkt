@@ -301,6 +301,14 @@ ticket carrying the after-hours label is held before merge while other
 `deploy_ready` tickets proceed, and the prod gate warns if the release would ship
 one. If nothing else can proceed, the outcome is `gate`.
 
+### Phase 11: Offer a retro (only after trouble)
+
+Once the deploy step is done, look back at the run. If it showed trouble — two
+or more `revise` rounds, a `ci-fix` loop, or time in the `blocked` lane — offer
+the user **`retro`** with the ticket key (`retro <KEY>`), which proposes
+environment fixes so the same friction cannot recur. Only offer it: never run
+it unasked. After a smooth run, say nothing about it.
+
 ## Side flows
 
 ### External blocker handling

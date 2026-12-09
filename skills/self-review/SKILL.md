@@ -24,7 +24,8 @@ the diff feed the **Breaking** row below and belong in the findings.
 
 ### 2. Review as adversary (→ `sdlc-reviewer`)
 
-**Delegate to `sdlc-reviewer`**, passing the diff and the plan/ticket summary. The
+**Delegate to `sdlc-reviewer`**, passing the diff and the plan/ticket summary
+(and the path `docs/CODING_STANDARDS.md` when that file exists). The
 point is separation: the reviewer is a fresh context that did not write the code,
 so it judges the evidence rather than recalling the intent.
 
@@ -142,7 +143,9 @@ Hostile-reviewer mindset. Check every changed file for:
 | **Edge cases** | empty arrays, nulls, concurrency, expired tokens |
 
 Project-specific rules (import conventions, error types, logging) belong in the
-project's own conventions doc — read them and apply.
+project's own conventions doc — read them and apply. When
+`docs/CODING_STANDARDS.md` exists, read it and review the diff against its
+rules too: they are judgement rules for reviewers, which `retro` maintains.
 
 ### 3. List findings
 

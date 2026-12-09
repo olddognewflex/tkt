@@ -693,6 +693,7 @@ drives, and each can also be run on its own:
 | `resume-from-revise` | re-enter the loop after a human revise fix |
 | `check-blockers` | classify blocked tickets, recommend unblocks |
 | `hotfix-revert` | fast-track prod revert (uses `tkt create`/`link`) |
+| `retro` | review a session's friction, propose ranked environment fixes (proposes only; reviewer rules go to `docs/CODING_STANDARDS.md`) |
 
 Tickets labeled after-hours (optional `[schedule]` config table, evaluated by
 `tkt schedule`) are deferred by `select-ticket` during business hours. `deploy-ready`
