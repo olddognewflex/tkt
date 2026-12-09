@@ -61,7 +61,7 @@ PRS=$(printf '%s\n' "$T" | jq -r '.prs[]?')
 [ -z "$PRS" ] && PRS=$(gh pr list --repo "$(tkt cfg vcs.repo)" --state all \
   --search "$KEY" --json url --jq '.[].url')
 
-for PR in $PRS; do
+for PR in $(printf '%s\n' "$PRS"); do
   U=$(gh pr view "$PR" --json url --jq .url)
   P=${U#https://*/}                                  # owner/repo/pull/N
   gh pr view "$U" --json reviews,comments,commits    # summaries + discussion
